@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day Planning - Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-purple: #8B5CF6;
+      --primary-blue: #3B82F6;
+      --bg-gray: #F9FAFB;
+      --border-gray: #E5E7EB;
+      --text-dark: #111827;
+      --text-gray: #6B7280;
+      --high-priority: #EC4899;
+      --low-priority: #10B981;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gray);
+      min-height: 100vh;
+      color: var(--text-dark);
+    }
+
+    /* Header */
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--border-gray);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .search-container {
+      flex: 1;
+      max-width: 400px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border-gray);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-gray);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-gray);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-new-project {
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-new-project:hover {
+      background: #2563EB;
+    }
+
+    .notification-icon, .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .notification-icon {
+      background: var(--bg-gray);
+      position: relative;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background: #EF4444;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    .user-avatar {
+      background: var(--primary-purple);
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Project Header */
+    .project-header {
+      padding: 20px 24px 0;
+      background: white;
+    }
+
+    .project-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .project-title h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .dropdown-arrow {
+      color: var(--text-gray);
+      cursor: pointer;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--border-gray);
+      padding: 0 24px;
+      background: white;
+    }
+
+    .nav-tab {
+      padding: 12px 0;
+      font-size: 14px;
+      color: var(--text-gray);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      color: var(--text-dark);
+      border-bottom-color: var(--primary-blue);
+    }
+
+    .nav-tab:hover {
+      color: var(--text-dark);
+    }
+
+    /* Control Bar */
+    .control-bar {
+      padding: 16px 24px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-gray);
+    }
+
+    .control-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-add-meal {
+      background: white;
+      border: 1px solid var(--border-gray);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-add-meal:hover {
+      background: var(--bg-gray);
+    }
+
+    .date-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-nav {
+      background: white;
+      border: 1px solid var(--border-gray);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .date-nav:hover {
+      background: var(--bg-gray);
+    }
+
+    .date-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .control-right {
+      display: flex;
+      gap: 16px;
+    }
+
+    .control-link {
+      font-size: 14px;
+      color: var(--text-gray);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .control-link:hover {
+      color: var(--text-dark);
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      background: var(--bg-gray);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: white;
+      border: 1px solid var(--border-gray);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--card-shadow);
+    }
+
+    .task-card:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-gray);
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-high-priority {
+      background: #FDF2F8;
+      color: var(--high-priority);
+    }
+
+    .badge-low-priority {
+      background: #ECFDF5;
+      color: var(--low-priority);
+    }
+
+    .badge-time {
+      background: #F3E8FF;
+      color: var(--primary-purple);
+    }
+
+    .task-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .task-deadline {
+      font-size: 13px;
+      color: var(--text-gray);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .task-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--text-gray);
+    }
+
+    .task-menu {
+      background: none;
+      border: none;
+      color: var(--text-gray);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .task-menu:hover {
+      background: var(--bg-gray);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-gray);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header {
+        padding: 12px 16px;
+      }
+
+      .search-container {
+        max-width: 200px;
+      }
+
+      .btn-new-project span:first-child {
+        margin: 0;
+      }
+
+      .btn-new-project {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .nav-tabs {
+        overflow-x: auto;
+        gap: 16px;
+        padding: 0 16px;
+      }
+
+      .nav-tab {
+        white-space: nowrap;
+        font-size: 13px;
+      }
+
+      .control-bar {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .control-right {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .main-content {
+        padding: 16px;
+      }
+
+      .task-card {
+        padding: 12px;
+      }
+
+      .task-title {
+        font-size: 14px;
+      }
+    }
+
+    /* Utility */
+    .text-muted {
+      color: var(--text-gray);
+    }
+
+    .mt-2 {
+      margin-top: 8px;
+    }
+
+    .mb-2 {
+      margin-bottom: 8px;
+    }
+
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Focus styles */
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" placeholder="Search or type a command">
+    </div>
+    <div class="header-right">
+      <button class="btn-new-project">
+        <span>+</span>
+        New Project
+      </button>
+      <div class="notification-icon">
+        <span>🔔</span>
+        <div class="notification-badge"></div>
+      </div>
+      <div class="user-avatar">A</div>
+    </div>
+  </header>
+
+  <!-- Project Header -->
+  <div class="project-header">
+    <div class="project-title">
+      <h1>Day Planning</h1>
+      <span class="dropdown-arrow">▼</span>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <div class="nav-tab active">
+      <span>📋</span>
+      Overview
+    </div>
+    <div class="nav-tab">
+      <span>📝</span>
+      List
+    </div>
+    <div class="nav-tab">
+      <span>📊</span>
+      Board
+    </div>
+    <div class="nav-tab">
+      <span>📅</span>
+      Timeline
+    </div>
+    <div class="nav-tab">
+      <span>🗓️</span>
+      Calendar
+    </div>
+    <div class="nav-tab">
+      <span>💬</span>
+      Messages
+    </div>
+    <div class="nav-tab">
+      <span>📁</span>
+      Files
+    </div>
+  </nav>
+
+  <!-- Control Bar -->
+  <div class="control-bar">
+    <div class="control-left">
+      <button class="btn-add-meal" id="addMealBtn">
+        <span>+</span>
+        Add Meal
+      </button>
+      <div class="date-selector">
+        <button class="date-nav">◀</button>
+        <span class="date-label">Today</span>
+        <button class="date-nav">▶</button>
+      </div>
+    </div>
+    <div class="control-right">
+      <a href="#" class="control-link">Weekly Plan</a>
+      <a href="#" class="control-link">All Recipes</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="section-title">
+      TODO <span class="section-count" id="todoCount">2</span>
+    </div>
+    <div class="task-list" id="taskList">
+      <!-- Tasks will be rendered here -->
+    </div>
+  </main>
+
+  <script>
+    class TodoApp {
+      constructor() {
+        this.todos = this.loadTodos();
+        this.taskList = document.getElementById('taskList');
+        this.todoCount = document.getElementById('todoCount');
+        this.addMealBtn = document.getElementById('addMealBtn');
+
+        this.init();
+      }
+
+      init() {
+        this.addMealBtn.addEventListener('click', () => this.showAddTaskDialog());
+        this.render();
+      }
+
+      loadTodos() {
+        const stored = localStorage.getItem('day_planning_todos');
+        if (stored) {
+          return JSON.parse(stored);
+        }
+        // Default sample tasks
+        return [
+          {
+            id: 1,
+            title: 'Schedule An Appointment With My Endocrinologist!',
+            priority: 'high',
+            timeEstimate: '15 mins recipe',
+            deadline: '2 Days left',
+            comments: 17,
+            attachments: 0,
+            completed: false
+          },
+          {
+            id: 2,
+            title: 'Prepare Breakfast For Kids Check The Table!',
+            priority: 'low',
+            timeEstimate: null,
+            deadline: '5 Hours left',
+            comments: 9,
+            attachments: 13,
+            completed: false,
+            shared: true
+          }
+        ];
+      }
+
+      saveTodos() {
+        localStorage.setItem('day_planning_todos', JSON.stringify(this.todos));
+      }
+
+      showAddTaskDialog() {
+        const title = prompt('タスク名を入力してください:');
+        if (!title) return;
+
+        const priority = confirm('優先度を高に設定しますか?') ? 'high' : 'low';
+
+        this.todos.push({
+          id: Date.now(),
+          title: title,
+          priority: priority,
+          timeEstimate: '15 mins recipe',
+          deadline: '1 Day left',
+          comments: 0,
+          attachments: 0,
+          completed: false
+        });
+
+        this.saveTodos();
+        this.render();
+      }
+
+      toggleTodo(id) {
+        const todo = this.todos.find(t => t.id === id);
+        if (todo) {
+          todo.completed = !todo.completed;
+          this.saveTodos();
+          this.render();
+        }
+      }
+
+      deleteTodo(id) {
+        if (!confirm('このタスクを削除しますか?')) return;
+        this.todos = this.todos.filter(t => t.id !== id);
+        this.saveTodos();
+        this.render();
+      }
+
+      render() {
+        this.todoCount.textContent = this.todos.length;
+
+        if (this.todos.length === 0) {
+          this.taskList.innerHTML = '<div class="empty-state">タスクがありません。<br>「Add Meal」ボタンから新しいタスクを追加してください。</div>';
+          return;
+        }
+
+        this.taskList.innerHTML = this.todos
+          .map(todo => `
+            <div class="task-card">
+              <div class="task-header">
+                <div class="task-checkbox" onclick="app.toggleTodo(${todo.id})"></div>
+                <div class="task-content">
+                  <div class="task-title">${this.escapeHtml(todo.title)}</div>
+                  <div class="task-meta">
+                    <span class="badge badge-${todo.priority}-priority">
+                      ${todo.priority === 'high' ? 'High Priority' : 'Low Priority'}
+                    </span>
+                    ${todo.timeEstimate ? `<span class="badge badge-time">${todo.timeEstimate}</span>` : ''}
+                    ${todo.shared ? '<span class="badge badge-low-priority">Shared</span>' : ''}
+                  </div>
+                </div>
+                <button class="task-menu" onclick="app.deleteTodo(${todo.id})">⋮</button>
+              </div>
+              <div class="task-footer">
+                <div class="task-deadline">
+                  <span>🕒</span>
+                  ${todo.deadline}
+                </div>
+                <div class="task-stats">
+                  ${todo.comments > 0 ? `
+                    <div class="stat-item">
+                      <span>💬</span>
+                      ${todo.comments}
+                    </div>
+                  ` : ''}
+                  ${todo.attachments > 0 ? `
+                    <div class="stat-item">
+                      <span>📎</span>
+                      ${todo.attachments}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    }
+
+    const app = new TodoApp();
+  </script>
+</body>
+</html>
